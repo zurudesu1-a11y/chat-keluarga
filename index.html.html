@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Web Clone - Realtime Family Chat</title>
+    <style>
+        /* 1. RESET & BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #dadbd3;
+            background-image: linear-gradient(180deg, #00a884 0%, #00a884 127px, #dadbd3 127px, #dadbd3 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 2. MAIN APPLICATION CONTAINER */
+        .app-container {
+            width: 1396px;
+            max-width: 100%;
+            height: calc(100vh - 38px);
+            background-color: #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            display: flex;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        /* 3. SIDEBAR STYLES (LEFT SIDE) */
+        .sidebar {
+            width: 30%;
+            min-width: 340px;
+            max-width: 450px;
+            border-right: 1px solid #e9edef;
+            display: flex;
+            flex-direction: column;
+            background-color: #fff;
+        }
+
+        .sidebar-header {
+            height: 60px;
+            background-color: #f0f2f5;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #dfe5e7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 20px;
+            color: #54656f;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #54656f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .search-container {
+            background-color: #fff;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .search-box {
+            background-color: #f0f2f5;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0 12px;
+            border-radius: 8px;
+            height: 35px;
+        }
+
+        .search-box svg {
+            color: #54656f;
+            margin-right: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: #3b4a54;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #fff;
+        }
+
+        .chat-item {
+            display: flex;
+            padding: 12px 16px;
+            cursor: pointer;
+            align-items: center;
+            border-bottom: 1px solid #f0f2f5;
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: #f5f6f6;
+        }
+
+        .chat-item.active {
+            background-color: #eaebeb;
+        }
+
+        .chat-avatar {
+            width: 49px;
+            height: 49px;
+            border-radius: 50%;
+            background-color: #dfe5e7;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-main-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .chat-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #111b21;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #667781;
+        }
+
+        .chat-sub-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-last-msg {
+            font-size: 14px;
+            color: #667781;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 10px;
+        }
+
+        /* 4. MAIN CHAT PANEL (RIGHT SIDE) */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #efeae2;
+            position: relative;
+        }
+
+        .chat-panel-header {
+            height: 60px;
+            background-color: #f0f2f5;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e9edef;
+        }
+
+        .active-chat-user {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .active-chat-details {
+            margin-left: 15px;
+        }
+
+        .active-chat-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #111b21;
+        }
+
+        .active-chat-status {
+            font-size: 13px;
+            color: #667781;
+            transition: color 0.2s ease;
+        }
+
+        .active-chat-status.typing {
+            color: #00a884;
+            font-weight: 500;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 5%;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Bubble Obrolan Fleksibel */
+        .msg-bubble {
+            max-width: 65%;
+            padding: 6px 9px 8px 9px;
+            font-size: 14.2px;
+            line-height: 19px;
+            border-radius: 7.5px;
+            position: relative;
+            color: #111b21;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+            group: hover;
+        }
+
+        .msg-bubble.incoming {
+            background-color: #ffffff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .msg-bubble.outgoing {
+            background-color: #d9fdd3;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .msg-sender-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #00a884;
+            margin-bottom: 2px;
+        }
+
+        /* Tampilan Lampiran Gambar Di Dalam Balon Obrolan */
+        .msg-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 6px;
+            margin: 4px 0;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        /* Desain Struktur Quote/Reply Di Dalam Pesan */
+        .msg-quote-wrapper {
+            background-color: rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #02a698;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 12.5px;
+        }
+        .msg-bubble.outgoing .msg-quote-wrapper {
+            background-color: rgba(0, 0, 0, 0.04);
+            border-left-color: #00a884;
+        }
+        .msg-quote-sender {
+            font-weight: bold;
+            color: #00a884;
+            display: block;
+            margin-bottom: 1px;
+        }
+        .msg-quote-text {
+            color: #54656f;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+        }
+
+        .msg-text {
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .msg-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 2px;
+        }
+
+        .msg-time {
+            font-size: 11px;
+            color: #667781;
+        }
+
+        /* Tombol Balas Cepat */
+        .reply-action-btn {
+            background: none;
+            border: none;
+            color: #667781;
+            font-size: 11px;
+            cursor: pointer;
+            visibility: hidden;
+            padding: 0 4px;
+        }
+        .msg-bubble:hover .reply-action-btn {
+            visibility: visible;
+        }
+        .reply-action-btn:hover {
+            color: #111b21;
+            text-decoration: underline;
+        }
+
+        /* Elemen Kotak Pratinjau Balasan di Atas Kotak Input */
+        .reply-preview-container {
+            background-color: #f0f2f5;
+            border-left: 6px solid #00a884;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9edef;
+        }
+        .reply-preview-details {
+            display: flex;
+            flex-direction: column;
+            font-size: 13.5px;
+            min-width: 0;
+        }
+        .reply-preview-name {
+            font-weight: bold;
+            color: #00a884;
+            margin-bottom: 2px;
+        }
+        .reply-preview-msg {
+            color: #54656f;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .close-reply-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #54656f;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Bottom Chat Input Bar */
+        .chat-input-bar {
+            height: 62px;
+            background-color: #f0f2f5;
+            padding: 5px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .input-field-container {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            height: 42px;
+        }
+
+        .main-chat-input {
+            width: 100%;
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: #3b4a54;
+        }
+
+        /* Jendela Pop-up Manajemen Pengaturan Profil */
+        .name-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        .name-modal {
+            background-color: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .name-modal h3 {
+            color: #111b21;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .name-modal p {
+            font-size: 14px;
+            color: #667781;
+            margin-bottom: 20px;
+        }
+
+        .name-modal input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e9edef;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .name-modal input:focus {
+            border-color: #00a884;
+        }
+
+        .name-modal button {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .name-modal button:hover {
+            background-color: #008f72;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .chat-panel { width: 100%; }
+        }
+    </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        // Diperbarui dengan menyertakan fungsi query & limitToLast agar membatasi total data masuk
+        import { getDatabase, ref, push, onChildAdded, set, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDXlOHxo1OSsCWYu9TXUxqviQ8T7DxcPQs",
+            authDomain: "chatkeluarga-d9ddf.firebaseapp.com",
+            databaseURL: "https://chatkeluarga-d9ddf-default-rtdb.firebaseio.com",
+            projectId: "chatkeluarga-d9ddf",
+            storageBucket: "chatkeluarga-d9ddf.firebasestorage.app",
+            messagingSenderId: "1013198937207",
+            appId: "1:1013198937207:web:f2bfd8683eacdd38043a72",
+            measurementId: "G-248PQVCVZ8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const dbRefPesan = ref(db, "family_messages"); 
+        const dbRefTyping = ref(db, "typing_status"); 
+
+        // KONFIGURASI PAGINATION - Batasi hanya memuat 50 pesan terakhir saat dibuka pertama kali
+        const qPesanTerbatas = query(dbRefPesan, limitToLast(50));
+
+        if (!localStorage.getItem("familyDeviceID")) {
+            localStorage.setItem("familyDeviceID", "User_" + Math.random().toString(36).substring(2, 8).toUpperCase());
+        }
+        const MY_DEVICE_ID = localStorage.getItem("familyDeviceID");
+        let MY_REAL_NAME = localStorage.getItem("familyRealName") || "";
+
+        // State global untuk menampung data balasan pesan aktif
+        let activeReplyData = null;
+
+        const messagesArea = document.getElementById('messagesArea');
+        const messageInput = document.getElementById('messageInput');
+        const chatStatusText = document.getElementById('chatStatusText');
+        const nameModalOverlay = document.getElementById('nameModalOverlay');
+        const profileNameInput = document.getElementById('profileNameInput');
+        const replyPreviewContainer = document.getElementById('replyPreviewContainer');
+        const replyPreviewName = document.getElementById('replyPreviewName');
+        const replyPreviewMsg = document.getElementById('replyPreviewMsg');
+
+        window.checkProfileName = function() {
+            if (!MY_REAL_NAME) {
+                nameModalOverlay.style.display = "flex";
+                profileNameInput.focus();
+            } else {
+                nameModalOverlay.style.display = "none";
+            }
+        }
+
+        window.saveProfileName = function() {
+            const inputName = profileNameInput.value.trim();
+            if (inputName === "") return;
+            
+            localStorage.setItem("familyRealName", inputName);
+            MY_REAL_NAME = inputName;
+            nameModalOverlay.style.display = "none";
+        }
+
+        window.handleModalEnter = function(event) {
+            if (event.key === 'Enter') {
+                saveProfileName();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', checkProfileName);
+
+
+        // 1. RECEIVER RIWAYAT TERBATAS (Memproses 50 Pesan Terakhir)
+        onChildAdded(qPesanTerbatas, (snapshot) => {
+            const dataPesan = snapshot.val();
+            const tipeBubble = (dataPesan.senderId === MY_DEVICE_ID) ? 'outgoing' : 'incoming';
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('msg-bubble', tipeBubble);
+            
+            // Render label nama jika pesan dari perangkat keluarga lain
+            if (tipeBubble === 'incoming') {
+                const nameSpan = document.createElement('span');
+                nameSpan.classList.add('msg-sender-title');
+                nameSpan.textContent = dataPesan.senderName;
+                msgDiv.appendChild(nameSpan);
+            }
+
+            // STRUKTUR BALASAN/QUOTE DI DALAM BALON (Jika ada data kutipan)
+            if (dataPesan.quotedSender && dataPesan.quotedText) {
+                const quoteWrapper = document.createElement('div');
+                quoteWrapper.classList.add('msg-quote-wrapper');
+                
+                const qSender = document.createElement('span');
+                qSender.classList.add('msg-quote-sender');
+                qSender.textContent = dataPesan.quotedSender;
+                
+                const qText = document.createElement('span');
+                qText.classList.add('msg-quote-text');
+                qText.textContent = dataPesan.quotedText;
+                
+                quoteWrapper.appendChild(qSender);
+                quoteWrapper.appendChild(qText);
+                msgDiv.appendChild(quoteWrapper);
+            }
+
+            // STRUKTUR MEDIA SHARING (Jika bertipe lampiran gambar)
+            if (dataPesan.mediaUrl) {
+                const imgElement = document.createElement('img');
+                imgElement.src = dataPesan.mediaUrl;
+                imgElement.classList.add('msg-image');
+                imgElement.alt = "Gambar Chat";
+                imgElement.onclick = () => window.open(dataPesan.mediaUrl, '_blank');
+                msgDiv.appendChild(imgElement);
+            }
+
+            // Teks isi pesan utama
+            if (dataPesan.text) {
+                const textSpan = document.createElement('span');
+                textSpan.classList.add('msg-text');
+                textSpan.textContent = dataPesan.text; 
+                msgDiv.appendChild(textSpan);
+            }
+
+            // Footer Balon Chat (Waktu & Tombol Reply Cepat)
+            const footerDiv = document.createElement('div');
+            footerDiv.classList.add('msg-footer');
+
+            const timeSpan = document.createElement('span');
+            timeSpan.classList.add('msg-time');
+            timeSpan.textContent = dataPesan.time;
+            footerDiv.appendChild(timeSpan);
+
+            const replyBtn = document.createElement('button');
+            replyBtn.classList.add('reply-action-btn');
+            replyBtn.textContent = "Balas";
+            // Pemicu aksi quote membawa informasi teks atau penanda gambar
+            const deskripsiPesan = dataPesan.text ? dataPesan.text : "📷 Foto / Gambar";
+            replyBtn.onclick = () => window.setReplyMessage(dataPesan.senderName, deskripsiPesan);
+            footerDiv.appendChild(replyBtn);
+
+            msgDiv.appendChild(footerDiv);
+            
+            messagesArea.appendChild(msgDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight; 
+        });
+
+
+        // 2. INTERAKSI QUOTE/REPLY MESSAGE
+        window.setReplyMessage = function(senderName, messageText) {
+            activeReplyData = {
+                sender: senderName,
+                text: messageText
+            };
+            replyPreviewName.textContent = senderName;
+            replyPreviewMsg.textContent = messageText;
+            replyPreviewContainer.style.display = "flex";
+            messageInput.focus();
+        };
+
+        window.cancelReplyMessage = function() {
+            activeReplyData = null;
+            replyPreviewContainer.style.display = "none";
+        };
+
+
+        // 3. MEDIA SHARING: PROSES UNGGAH GAMBAR / FOTO VIA BASE64 DATA
+        window.triggerImageUpload = function() {
+            document.getElementById('imageFileInput').click();
+        };
+
+        window.handleImageSelected = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validasi format file gambar
+            if (!file.type.startsWith('image/')) {
+                alert('Silakan pilih berkas berupa gambar/foto.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Melakukan kompresi canvas otomatis agar data pengiriman sangat ringan
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 600;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Konversi hasil kompresi ke format base64 string
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                    sendPackageToFirebase("", compressedBase64);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = ""; // Reset input file pencarian
+        };
+
+
+        // 4. REAL-TIME TYPING MONITOR
+        onValue(dbRefTyping, (snapshot) => {
+            const dataTyping = snapshot.val();
+            if (!dataTyping) {
+                chatStatusText.textContent = "Anggota Keluarga online via Cloud";
+                chatStatusText.classList.remove('typing');
+                return;
+            }
+
+            let pengetik = [];
+            Object.keys(dataTyping).forEach(userId => {
+                if (userId !== MY_DEVICE_ID && dataTyping[userId].isTyping) {
+                    pengetik.push(dataTyping[userId].name);
+                }
+            });
+
+            if (pengetik.length > 0) {
+                chatStatusText.textContent = pengetik.join(', ') + " sedang mengetik...";
+                chatStatusText.classList.add('typing');
+            } else {
+                chatStatusText.textContent = "Anggota Keluarga online via Cloud";
+                chatStatusText.classList.remove('typing');
+            }
+        });
+
+        let typingTimeout;
+        window.handleTypingStatus = function() {
+            if (!MY_REAL_NAME) return;
+
+            set(ref(db, `typing_status/${MY_DEVICE_ID}`), {
+                isTyping: true,
+                name: MY_REAL_NAME
+            });
+
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                set(ref(db, `typing_status/${MY_DEVICE_ID}`), {
+                    isTyping: false,
+                    name: MY_REAL_NAME
+                });
+            }, 2500);
+        }
+
+
+        // 5. MANAJEMEN STRUKTUR PAKET DATA & PENGIRIMAN
+        window.sendWhatsAppMessage = function() {
+            const text = messageInput.value.trim();
+            if (text === "" || !MY_REAL_NAME) return;
+
+            sendPackageToFirebase(text, null);
+            messageInput.value = ""; 
+            messageInput.focus();
+        };
+
+        function sendPackageToFirebase(textBody, base64ImageData = null) {
+            const sekarang = new Date();
+            const jam = String(sekarang.getHours()).padStart(2, '0');
+            const menit = String(sekarang.getMinutes()).padStart(2, '0');
+            const waktuStr = `${jam}.${menit}`;
+
+            // Bangun skema struktur pengiriman terpadu
+            const paketPesan = {
+                senderId: MY_DEVICE_ID,
+                senderName: MY_REAL_NAME, 
+                text: textBody,
+                mediaUrl: base64ImageData, // Diisi string gambar jika ada lampiran berkas
+                time: waktuStr,
+                timestamp: Date.now()
+            };
+
+            // Masukkan metadata quote/reply jika opsi aktif dilakukan user
+            if (activeReplyData) {
+                paketPesan.quotedSender = activeReplyData.sender;
+                paketPesan.quotedText = activeReplyData.text;
+                cancelReplyMessage(); // Tutup kotak review pratinjau
+            }
+
+            push(dbRefPesan, paketPesan);
+            
+            clearTimeout(typingTimeout);
+            set(ref(db, `typing_status/${MY_DEVICE_ID}`), {
+                isTyping: false,
+                name: MY_REAL_NAME
+            });
+        }
+
+        window.checkEnter = function(event) {
+            if (event.key === 'Enter') {
+                sendWhatsAppMessage();
+            }
+        };
+    </script>
+</head>
+<body>
+
+    <div class="name-modal-overlay" id="nameModalOverlay" style="display: none;">
+        <div class="name-modal">
+            <h3>Selamat Datang di Chat Keluarga</h3>
+            <p>Silakan masukkan nama Anda untuk memulai obrolan (misal: Ayah, Ibu, Kakak Adi).</p>
+            <input type="text" id="profileNameInput" placeholder="Masukkan nama Anda..." onkeypress="handleModalEnter(event)" maxlength="20">
+            <button onclick="saveProfileName()">Masuk Aplikasi</button>
+        </div>
+    </div>
+
+    <input type="file" id="imageFileInput" style="display: none;" accept="image/*" onchange="handleImageSelected(event)">
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-avatar" title="Ganti Nama Akun" onclick="localStorage.removeItem('familyRealName'); location.reload();">👤</div>
+                <div class="header-icons">
+                    <button class="icon-btn" title="Status">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"></path></svg>
+                    </button>
+                    <button class="icon-btn" title="Chat Baru">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" class="search-input" placeholder="Cari percakapan...">
+                </div>
+            </div>
+
+            <div class="chat-list" id="chatList">
+                <div class="chat-item active">
+                    <div class="chat-avatar">👥</div>
+                    <div class="chat-info">
+                        <div class="chat-main-row">
+                            <span class="chat-name">Grup Chat Keluarga</span>
+                            <span class="chat-time">Live</span>
+                        </div>
+                        <div class="chat-sub-row">
+                            <span class="chat-last-msg">Cloud Realtime Server Aktif...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-panel-header">
+                <div class="active-chat-user">
+                    <div class="chat-avatar" style="width: 40px; height: 40px; font-size: 20px; margin-right: 0;">👥</div>
+                    <div class="active-chat-details">
+                        <div class="active-chat-name">Grup Chat Keluarga</div>
+                        <div class="active-chat-status" id="chatStatusText">Anggota Keluarga online via Cloud</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-area" id="messagesArea"></div>
+
+            <div class="reply-preview-container" id="replyPreviewContainer" style="display: none;">
+                <div class="reply-preview-details">
+                    <span class="reply-preview-name" id="replyPreviewName">Nama Pengirim</span>
+                    <span class="reply-preview-msg" id="replyPreviewMsg">Isi pesan kutipan yang akan dibalas...</span>
+                </div>
+                <button class="close-reply-btn" onclick="cancelReplyMessage()">×</button>
+            </div>
+
+            <div class="chat-input-bar">
+                <button class="icon-btn" title="Kirim Foto / Gambar" onclick="triggerImageUpload()">📎</button>
+                <div class="input-field-container">
+                    <input type="text" class="main-chat-input" id="messageInput" placeholder="Ketik pesan real-time..." onkeypress="checkEnter(event)" oninput="handleTypingStatus()">
+                </div>
+                <button class="icon-btn" title="Kirim" onclick="sendWhatsAppMessage()">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
